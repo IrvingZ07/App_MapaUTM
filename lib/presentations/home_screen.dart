@@ -32,13 +32,18 @@ class _HomeScreenState extends State<HomeScreen> {
   final Color primaryWine = const Color(0xFF8B2E2E);
   final Color darkText = const Color(0xFF1A1A1A);
 
+  bool isAgendaMode = false;
+  Map<DateTime, String> notasAgenda = {};
+
   DateTime? selectedDate;
   List<DateTime> diasDelParcial = [];
 
   List<Materia> misMaterias = [
-    Materia(nombre: 'Sistemas Distribuidos'),
+    Materia(nombre: 'Sistema de cómputo paralelo y distribuido'),
     Materia(nombre: 'Desarrollo Móvil'),
-    Materia(nombre: 'Inteligencia Artificial'),
+    Materia(nombre: 'Inteligencia artificial'),
+    Materia(nombre: 'Desarrollo Ágil de software'),
+    Materia(nombre: 'Mercadotecnia'),
   ];
 
   @override
@@ -147,6 +152,102 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             );
           },
+        );
+      },
+    );
+  }
+
+  void _mostrarMenuAgenda(DateTime fecha) {
+    TextEditingController notaController = TextEditingController(
+      text: notasAgenda[fecha] ?? '',
+    );
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(30),
+              ),
+            ),
+            child: SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Agenda del ${fecha.day} de ${_obtenerMesCorto(fecha.month)}',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: darkText,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Escribe tus notas o recordatorios aquí.',
+                    style: TextStyle(color: darkText.withOpacity(0.6)),
+                  ),
+                  const SizedBox(height: 20),
+                  TextField(
+                    controller: notaController,
+                    maxLines: 5,
+                    decoration: InputDecoration(
+                      hintText: 'Ej. Entregar proyecto de móvil...',
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(15),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.all(16),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFD68A27),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          if (notaController.text.trim().isEmpty) {
+                            notasAgenda.remove(fecha);
+                          } else {
+                            notasAgenda[fecha] = notaController.text.trim();
+                          }
+                        });
+                        Navigator.pop(context);
+                      },
+                      child: const Text(
+                        'Guardar Nota',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+              ),
+            ),
+          ),
         );
       },
     );
@@ -301,12 +402,86 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 40),
 
-                // SECCIÓN: CONTROL DE ASISTENCIAS
+                // TOGGLE ASISTENCIA / AGENDA
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => isAgendaMode = false),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: !isAgendaMode ? Colors.white : Colors.transparent,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: !isAgendaMode
+                                  ? [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.05),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 2),
+                                      )
+                                    ]
+                                  : [],
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              'Asistencia',
+                              style: TextStyle(
+                                fontWeight: !isAgendaMode ? FontWeight.bold : FontWeight.w500,
+                                color: !isAgendaMode ? primaryWine : darkText.withOpacity(0.5),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => isAgendaMode = true),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: isAgendaMode ? Colors.white : Colors.transparent,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: isAgendaMode
+                                  ? [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.05),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 2),
+                                      )
+                                    ]
+                                  : [],
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              'Agenda',
+                              style: TextStyle(
+                                fontWeight: isAgendaMode ? FontWeight.bold : FontWeight.w500,
+                                color: isAgendaMode ? primaryWine : darkText.withOpacity(0.5),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // SECCIÓN: CONTROL DE ASISTENCIAS / AGENDA
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Control de Asistencias',
+                      isAgendaMode ? 'Mi Agenda' : 'Control de Asistencias',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -314,14 +489,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     Icon(
-                      Icons.calendar_month_rounded,
+                      isAgendaMode ? Icons.edit_note_rounded : Icons.calendar_month_rounded,
                       color: darkText.withOpacity(0.5),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Toca un día para registrar o quitar inasistencias.',
+                  isAgendaMode 
+                    ? 'Toca un día para ver o agregar notas y recordatorios.'
+                    : 'Toca un día para registrar o quitar inasistencias.',
                   style: TextStyle(
                     fontSize: 13,
                     color: darkText.withOpacity(0.5),
@@ -341,9 +518,76 @@ class _HomeScreenState extends State<HomeScreen> {
                       bool diaConFalta = misMaterias.any(
                         (m) => m.fechasFaltadas.contains(fecha),
                       );
+                      bool tieneNota = notasAgenda.containsKey(fecha) && notasAgenda[fecha]!.isNotEmpty;
+
+                      Color backgroundColor;
+                      Color textColor;
+                      Color subTextColor;
+                      Border? border;
+                      List<BoxShadow> boxShadow;
+
+                      if (isAgendaMode) {
+                        if (tieneNota) {
+                           backgroundColor = const Color(0xFFD68A27);
+                           textColor = Colors.white;
+                           subTextColor = Colors.white70;
+                           border = null;
+                           boxShadow = [
+                             BoxShadow(
+                               color: const Color(0xFFD68A27).withOpacity(0.4),
+                               blurRadius: 8,
+                               offset: const Offset(0, 4),
+                             )
+                           ];
+                        } else {
+                           backgroundColor = Colors.white;
+                           textColor = darkText;
+                           subTextColor = darkText.withOpacity(0.4);
+                           border = Border.all(color: Colors.grey.withOpacity(0.15));
+                           boxShadow = [
+                             BoxShadow(
+                               color: Colors.black.withOpacity(0.04),
+                               blurRadius: 5,
+                               offset: const Offset(0, 2),
+                             )
+                           ];
+                        }
+                      } else {
+                        if (diaConFalta) {
+                           backgroundColor = primaryWine;
+                           textColor = Colors.white;
+                           subTextColor = Colors.white70;
+                           border = null;
+                           boxShadow = [
+                             BoxShadow(
+                               color: primaryWine.withOpacity(0.4),
+                               blurRadius: 8,
+                               offset: const Offset(0, 4),
+                             )
+                           ];
+                        } else {
+                           backgroundColor = Colors.white;
+                           textColor = darkText;
+                           subTextColor = darkText.withOpacity(0.4);
+                           border = Border.all(color: Colors.grey.withOpacity(0.15));
+                           boxShadow = [
+                             BoxShadow(
+                               color: Colors.black.withOpacity(0.04),
+                               blurRadius: 5,
+                               offset: const Offset(0, 2),
+                             )
+                           ];
+                        }
+                      }
 
                       return GestureDetector(
-                        onTap: () => _mostrarMenuFaltas(fecha),
+                        onTap: () {
+                          if (isAgendaMode) {
+                            _mostrarMenuAgenda(fecha);
+                          } else {
+                            _mostrarMenuFaltas(fecha);
+                          }
+                        },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
                           margin: const EdgeInsets.only(
@@ -352,27 +596,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           ), // Espacio para la sombra
                           width: 65,
                           decoration: BoxDecoration(
-                            color: diaConFalta ? primaryWine : Colors.white,
+                            color: backgroundColor,
                             borderRadius: BorderRadius.circular(25),
-                            boxShadow: [
-                              if (diaConFalta)
-                                BoxShadow(
-                                  color: primaryWine.withOpacity(0.4),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 4),
-                                )
-                              else
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.04),
-                                  blurRadius: 5,
-                                  offset: const Offset(0, 2),
-                                ),
-                            ],
-                            border: diaConFalta
-                                ? null
-                                : Border.all(
-                                    color: Colors.grey.withOpacity(0.15),
-                                  ),
+                            boxShadow: boxShadow,
+                            border: border,
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -380,9 +607,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               Text(
                                 _obtenerMesCorto(fecha.month),
                                 style: TextStyle(
-                                  color: diaConFalta
-                                      ? Colors.white70
-                                      : darkText.withOpacity(0.4),
+                                  color: subTextColor,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -391,7 +616,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               Text(
                                 '${fecha.day}',
                                 style: TextStyle(
-                                  color: diaConFalta ? Colors.white : darkText,
+                                  color: textColor,
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -405,18 +630,110 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 30),
 
-                // TARJETAS DE MATERIAS DINÁMICAS (En filas verticales)
-                Column(
-                  children: misMaterias
-                      .map((materia) => _buildResponsiveSubjectCard(materia))
-                      .toList(),
-                ),
+                // TARJETAS DE MATERIAS O AGENDA DINÁMICAS
+                if (!isAgendaMode)
+                  Column(
+                    children: misMaterias
+                        .map((materia) => _buildResponsiveSubjectCard(materia))
+                        .toList(),
+                  )
+                else
+                  _buildAgendaList(),
                 const SizedBox(height: 40),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildAgendaList() {
+    if (notasAgenda.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(30),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(25),
+          border: Border.all(color: Colors.grey.withOpacity(0.05)),
+        ),
+        child: Column(
+          children: [
+            Icon(Icons.event_note, size: 60, color: Colors.grey.withOpacity(0.3)),
+            const SizedBox(height: 16),
+            Text(
+              'No hay notas guardadas',
+              style: TextStyle(
+                color: darkText.withOpacity(0.5),
+                fontSize: 16,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    var sortedKeys = notasAgenda.keys.toList()..sort();
+    return Column(
+      children: sortedKeys.map((fecha) {
+        return Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(25),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 15,
+                offset: const Offset(0, 8),
+              ),
+            ],
+            border: Border.all(color: Colors.grey.withOpacity(0.05)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD68A27).withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.push_pin_rounded,
+                      color: Color(0xFFD68A27),
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    '${fecha.day} de ${_obtenerMesCorto(fecha.month)}',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: darkText,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                notasAgenda[fecha]!,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: darkText.withOpacity(0.8),
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
     );
   }
 
